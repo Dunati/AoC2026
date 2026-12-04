@@ -7,12 +7,28 @@ class Day : BaseDay
     public override string Run(int part, string rawData)
     {
         Trace.WriteLine("");
-        int sum=0;
+        int sum = 0;
+        if (part == 1)
+        {
+            sum = Part1(rawData, sum);
+        }
+        else
+        {
+            string line = rawData.Replace("\n", string.Empty);
+
+            sum = Line(line, 8);
+            
+        }
+        return $"{sum}";
+    }
+
+    private static int Part1(string rawData, int sum)
+    {
         foreach (var line in rawData.Lines())
         {
-            int min_len=0;
-            int[] frequency = new int[6];            
-            for(int i =line.Length-1; i >=0; i--)
+            int min_len = 0;
+            int[] frequency = new int[6];
+            for (int i = line.Length - 1; i >= 0; i--)
             {
                 switch (line[i])
                 {
@@ -60,41 +76,39 @@ class Day : BaseDay
                         break;
                 }
             }
-            string chars = $"{(frequency[0] > 0 
-                ? "r" : "")}{(frequency[1] > 0 
-                ? "o" : "")}{(frequency[2] > 0 
-                ? "y" : "")}{(frequency[3] > 0
-                ? "g" : "")}{(frequency[4] > 0 
-                ? "b" : "")}{(frequency[5] > 0 
-                ? "v" : "")}";
 
-
-            for(int i = 0; i < line.Length;i++)
-            {
-                int first = i;
-                char fc = line[first];
-                if(fc == '?')
-                {
-                    continue;
-                }
-                int pos = first%min_len;
-                while (pos < line.Length)
-                {
-                    if(line[pos] == '?' || line[pos] == fc)
-                    {
-                        pos+=min_len;
-                    }
-                    else
-                    {
-                        min_len++;
-                        pos = first%min_len;
-                    }
-                }
-            }
-            Trace.WriteLine($"{line.PadRight(12)}{min_len}");
-            sum+=(min_len>0?min_len:1);
+            min_len = Line(line, min_len);
+            sum += (min_len > 0 ? min_len : 1);
         }
 
-        return $"{sum}";
+        return sum;
+    }
+
+    private static int Line(string line, int min_len)
+    {
+        for (int i = 0; i < line.Length; i++)
+        {
+            int first = i;
+            char fc = line[first];
+            if (fc == '?')
+            {
+                continue;
+            }
+            int pos = first % min_len;
+            while (pos < line.Length)
+            {
+                if (line[pos] == '?' || line[pos] == fc)
+                {
+                    pos += min_len;
+                }
+                else
+                {
+                    min_len++;
+                    pos = first % min_len;
+                }
+            }
+        }
+
+        return min_len;
     }
 }
