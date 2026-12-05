@@ -1,3 +1,4 @@
+using System.Configuration;
 using YamlDotNet.Core.Tokens;
 
 namespace Day05;
@@ -5,13 +6,37 @@ namespace Day05;
 
 class Day : BaseDay
 {
-    static long replace(long value, char a, char b)
+
+    static long replace(long value, int a, int b)
     {
-        return long.Parse(value.ToString().Replace(a, b));
-    }
+        long result = 0;
+        long mult = 1;
+        while (value > 0)
+        {
+            var n = value % 10;
+            if (n == a)
+            {
+                n = b;
+            }
+            result += n * mult;
+            mult *= 10;
+            value /= 10;
+        }
+        return result;
+    } 
+
     static long oct(long value)
     {
-        return long.Parse(Convert.ToString(value, 8));
+        long result = 0;
+        long mult = 1;
+        while (value > 0)
+        {
+            var n = value % 8;
+            result += n * mult;
+            mult *= 10;
+            value /= 8;
+        }
+        return result;
     }
 
     public override string Run(int part, string rawData)
@@ -51,7 +76,7 @@ class Day : BaseDay
                 {
                     char c1 = button[0];
                     char c2 = button[3];
-                    press[i] = (value) => replace(value, c1, c2);
+                    press[i] = (value) => replace(value, (int)(c1 - '0'), (int)(c2 - '0'));
                 }
                 else
                 {
@@ -85,8 +110,6 @@ class Day : BaseDay
                 }
             }
         }
-
-
 
         return $"{result}";
     }
