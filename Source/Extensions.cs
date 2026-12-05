@@ -1,11 +1,13 @@
-﻿public static class Extensions
+﻿using System.Security.Cryptography;
+
+public static class Extensions
 {
     public static char[][] ToMap(this string str, bool invert_y = true, int border = 0, char border_char = (char)0)
     {
-        string borderline="";
+        string borderline = "";
         if (border > 0)
         {
-            borderline = new string(border_char, 2*border+str.Lines().FirstOrDefault().Length);
+            borderline = new string(border_char, 2 * border + str.Lines().FirstOrDefault().Length);
         }
         if (invert_y)
         {
@@ -193,6 +195,40 @@
             {
                 return new[] { prefix.ToArray() };
             }
+        }
+    }
+
+    public static IEnumerable<T[]> Choose<T>(this IEnumerable<T> source, int N)
+    {
+        T[] items = source.ToArray();
+        T[] result = new T[N];
+        int[] index = new int[N];
+
+        if (N > 0 && items.Length == 0)
+        {
+            yield break;
+        }
+        for (int i = 0; i < N; i++)
+        {
+            result[i] = items[0];
+        }
+
+        while (true)
+        {
+            yield return result;
+
+            int position = N - 1;
+            while (position >= 0 && ++index[position] == items.Length)
+            {
+                index[position] = 0;
+                result[position] = items[0];
+                position--;
+            }
+            if (position < 0)
+            {
+                yield break;
+            }
+            result[position] = items[index[position]];
         }
     }
 
